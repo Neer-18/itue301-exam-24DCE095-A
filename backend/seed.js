@@ -19,7 +19,7 @@ const seed = async () => {
     await Hub.findOneAndUpdate(
       { name: hubData.name },
       { $set: hubData },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', runValidators: true }
     );
   }
 
