@@ -1,9 +1,11 @@
 const express = require('express');
 const Parcel = require('../models/Parcel');
 const Hub = require('../models/Hub');
+const Customer = require('../models/Customer');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateParcel = require('../middleware/validateParcel');
+const parcelEvents = require('../events/parcelEvents');
 
 const router = express.Router();
 
@@ -55,6 +57,13 @@ router.post('/', authGuard, authorize('customer'), validateParcel, async (req, r
       serviceType: resolvedServiceType,
       charge,
       status: 'booked',
+    });
+
+    const customer = await Customer.findById(req.user.id).select('email').lean();
+    parcelEvents.emit('parcel-booked', {
+      trackingId: parcel.trackingId,
+      destinationCity: parcel.destinationCity,
+      email: customer ? customer.email : 'unknown',
     });
 
     return res.status(201).json({
